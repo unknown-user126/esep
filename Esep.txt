@@ -1,0 +1,1172 @@
+Exp 1:
+Basic Linux Commands (System, Files, Permissions & Text Filters)
+=== Displays current system date and time
+date "+Today: %D and %B"
+=== Displays calendar for current or given month
+cal 04 2026
+=== Clears the terminal screen
+clear
+=== Displays an argument string as a poster (max 10 chars/line)
+banner hello
+=== Displays file name of the current terminal
+tty
+=== Records terminal login session to a log file
+script -q -c "echo Session Recorded" session.log
+=== Opens manual documentation for a command
+man -f pwd
+=== Show users currently logged into system
+who
+=== Print effective username of current user
+whoami
+=== Start a new user login session in terminal
+login ubuntu
+=== Change or inspect user account password
+passwd --status ubuntu
+=== Execute command with superuser privileges
+sudo -v
+=== Print full path of working directory
+pwd
+=== Create a new directory
+mkdir os_lab
+=== Change current working directory
+cd os_lab && pwd
+=== Remove an empty directory
+rmdir temp_dir
+=== List directory contents
+ls -l
+=== Create, view, or concatenate files
+cat file1.txt
+=== Copy files or directories
+cp file1.txt file2.txt
+=== Move or rename a file/directory
+mv file2.txt renamed.txt
+=== Delete files or directories
+rm renamed.txt
+=== View long files one page at a time
+more file1.txt
+=== Create empty file or update timestamps
+touch -t 202610161000 file1.txt
+=== Create hard or symbolic links
+ln -s file1.txt link1.txt
+=== Display detailed inode & file metadata
+stat file1.txt
+=== Change file read/write/execute permissions
+chmod 755 file1.txt && ls -l file1.txt
+=== Change file owner (and optionally group)
+sudo chown ubuntu file1.txt
+=== Change group ownership of a file
+sudo chgrp ubuntu file1.txt
+=== Count lines, words, and bytes in a file
+wc file1.txt
+=== Compare two files byte-by-byte
+cmp list1.txt list2.txt
+=== Compare two sorted files line-by-line
+comm -12 list1.txt list2.txt
+=== Display first N lines of a file (default 10)
+head -n 5 data.txt
+=== Display last N lines of a file (default 10)
+tail -n 5 data.txt
+=== Extract specific columns/fields from lines
+cut -d' ' -f3 data.txt
+=== Send output to terminal AND save to file
+echo "OS Lab" | tee out.txt
+=== Search lines matching a text pattern
+grep -in "linux" file1.txt
+=== Sort text file lines alphabetically/numerically
+sort -n nums.txt
+=== Pattern scanning and column text processing
+awk '{print $1, $3}' data.txt
+=== Stream editor for filtering/extracting lines
+sed -n '5,10p' sample.txt
+
+Exp 2:
+Bash Shell Scripting — Process & System Monitoring
+
+system_monitor.sh
+1. Display the top 10 processes in descending order of CPU usage.
+top10_cpu.sh (Bash Shell)
+chmod +x top10_cpu.sh && ./top10_cpu.sh
+#!/bin/bash
+echo "Top 10 Processes (Descending CPU Usage):"
+ps -eo pid,ppid,cmd,%cpu,%mem --sort=-%cpu | head -n 11
+
+2. Display the top 10 processes with the highest memory usage.
+highest_memory.sh
+chmod +x highest_memory.sh && ./highest_memory.sh
+#!/bin/bash
+echo "Top 10 Processes (Highest Memory Usage):"
+ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%mem | head -n 11
+
+3. Display the currently logged-in user and log name.
+user_info.sh
+chmod +x user_info.sh && ./user_info.sh
+#!/bin/bash
+echo "Currently logged in user : $(whoami)"
+echo "Log name                 : $(logname)"
+
+4. Display the current shell, home directory, operating system type, current PATH setting, and current working directory.
+shell_env_info.sh
+chmod +x shell_env_info.sh && ./shell_env_info.sh
+#!/bin/bash
+echo "Current Shell             : $SHELL"
+echo "Home Directory            : $HOME"
+echo "Operating System Type     : $OSTYPE"
+echo "Current PATH Setting      : $PATH"
+echo "Current Working Directory : $(pwd)"
+
+5. Display the OS version, kernel release number, and kernel version.
+os_version.sh
+chmod +x os_version.sh && ./os_version.sh
+#!/bin/bash
+echo "OS Name        : $(uname -s)"
+echo "Kernel Release : $(uname -r)"
+echo "Kernel Version : $(uname -v)"
+grep -E "^(NAME|VERSION)=" /etc/os-release
+
+===== Bash Shell Scripting — File Handling, I/O & Logic
+1. Display lines 5 to 10 from a 20-line text file.
+line5to10.sh
+chmod +x line5to10.sh && ./line5to10.sh
+#!/bin/bash
+sed -n '5,10p' sample20.txt
+
+2. Create a hidden file and hide an existing file.
+hidden_files.sh
+chmod +x hidden_files.sh && ./hidden_files.sh
+#!/bin/bash
+# Create a hidden file (leading dot hides it from plain ls)
+touch .myhidden.txt
+echo "Secret note" > .myhidden.txt
+# Hide an existing file by renaming with a leading dot
+touch normal.txt
+mv normal.txt .normal.txt
+ls -a
+
+3. Sort a file containing numbers in ascending numerical order.
+sort_numeric.sh
+chmod +x sort_numeric.sh && ./sort_numeric.sh
+#!/bin/bash
+# Without -n, "12" would sort before "3" (alphabetical order)
+sort -n unsorted.txt
+
+5. Find the biggest of 2 numbers using if-else.
+biggest_of_2.sh
+chmod +x biggest_of_2.sh && ./biggest_of_2.sh
+#!/bin/bash
+echo -n "Enter first number: "
+read a
+echo -n "Enter second number: "
+read b
+
+if [ "$a" -gt "$b" ]; then
+    echo "$a is the biggest number"
+elif [ "$b" -gt "$a" ]; then
+    echo "$b is the biggest number"
+else
+    echo "Both numbers are equal"
+fi
+
+6. Add 2 numbers using Bash arithmetic expansion.
+add_2_numbers.sh
+chmod +x add_2_numbers.sh && ./add_2_numbers.sh
+#!/bin/bash
+echo -n "Enter first number: "
+read num1
+echo -n "Enter second number: "
+read num2
+
+sum=$((num1 + num2))
+echo "The sum of $num1 and $num2 is $sum"
+
+
+Exp 3:
+a. Write a program to demonstrate the concept of non-preemptive scheduling algorithms using First Come First Serve (FCFS),.
+b. Write a program to demonstrate the concept of preemptive scheduling algorithm , Round Robin (RR)
+
+FCFS:
+#include <stdio.h>
+int main()
+{
+    int n, i, j;
+    int at[20], bt[20], ct[20], wt[20], tat[20];
+    int temp;
+    float avg_wt = 0, avg_tat = 0;
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+    for(i = 0; i < n; i++)
+    {
+        printf("\nEnter Arrival Time for P%d: ", i + 1);
+        scanf("%d", &at[i]);
+        printf("Enter Burst Time for P%d: ", i + 1);
+        scanf("%d", &bt[i]);
+    }
+    for(i = 0; i < n - 1; i++)
+    {
+        for(j = i + 1; j < n; j++)
+        {
+            if(at[i] > at[j])
+            {
+                temp = at[i];
+                at[i] = at[j];
+                at[j] = temp;
+
+                temp = bt[i];
+                bt[i] = bt[j];
+                bt[j] = temp;
+            }
+        }
+    }
+    ct[0] = at[0] + bt[0];
+    for(i = 1; i < n; i++)
+    {
+        if(ct[i - 1] < at[i])
+            ct[i] = at[i] + bt[i];
+        else
+            ct[i] = ct[i - 1] + bt[i];
+    }
+    for(i = 0; i < n; i++)
+    {
+        tat[i] = ct[i] - at[i];
+        wt[i] = tat[i] - bt[i];
+        avg_wt += wt[i];
+        avg_tat += tat[i];
+    }
+    printf("\nProcess\tAT\tBT\tCT\tWT\tTAT\n");
+    for(i = 0; i < n; i++)
+    {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\n",
+        i + 1, at[i], bt[i], ct[i], wt[i], tat[i]);
+    }
+    printf("\nAverage Waiting Time = %.2f", avg_wt / n);
+    printf("\nAverage Turnaround Time = %.2f\n", avg_tat / n);
+    return 0;
+}
+
+ROUND ROBIN:
+
+#include <stdio.h>
+int main()
+{
+    int n, tq, i;
+    int at[20], bt[20], rem[20];
+    int ct[20], wt[20], tat[20];
+    int time = 0, completed = 0;
+    int found;
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+    for(i = 0; i < n; i++)
+    {
+        printf("\nEnter Arrival Time for P%d: ", i + 1);
+        scanf("%d", &at[i]);
+        printf("Enter Burst Time for P%d: ", i + 1);
+        scanf("%d", &bt[i]);
+        rem[i] = bt[i];
+    }
+    printf("\nEnter Time Quantum: ");
+    scanf("%d", &tq);
+    while(completed < n)
+    {
+        found = 0;
+        for(i = 0; i < n; i++)
+        {
+            if(at[i] <= time && rem[i] > 0)
+            {
+                found = 1;
+                if(rem[i] > tq)
+                {
+                    time = time + tq;
+                    rem[i] = rem[i] - tq;
+                }
+                else
+                {
+                    time = time + rem[i];
+                    rem[i] = 0;
+                    ct[i] = time;
+                    tat[i] = ct[i] - at[i];
+                    wt[i] = tat[i] - bt[i];
+                    completed++;
+                }
+            }
+        }
+        if(found == 0)
+            time++;
+    }
+    printf("\nProcess\tAT\tBT\tCT\tWT\tTAT\n");
+    for(i = 0; i < n; i++)
+    {
+        printf("P%d\t%d\t%d\t%d\t%d\t%d\n",
+            i + 1, at[i], bt[i],
+            ct[i], wt[i], tat[i]);
+    }
+    return 0;
+}
+
+Exp 4:
+Write a program to implement Classical Synchronization Problem - Producer Consumer Problem using Semaphore.
+
+#include <stdio.h>
+#define SIZE 5
+int buffer[SIZE];
+int in = 0, out = 0;
+int empty = SIZE;
+int full = 0;
+int mutex = 1;
+void wait(int *s)
+{
+    while (*s <= 0);
+    (*s)--;
+}
+void signal(int *s)
+{
+    (*s)++;
+}
+void producer(int item)
+{
+    wait(&empty);
+    wait(&mutex);
+    buffer[in] = item;
+    printf("Produced: %d\n", item);
+    in = (in + 1) % SIZE;
+    signal(&mutex);
+    signal(&full);
+}
+void consumer()
+{
+    int item;
+    wait(&full);
+    wait(&mutex);
+    item = buffer[out];
+    printf("Consumed: %d\n", item);
+    out = (out + 1) % SIZE;
+    signal(&mutex);
+    signal(&empty);
+}
+int main()
+{
+    int n, i, item;
+    printf("Enter number of items (max 5): ");
+    scanf("%d", &n);
+    printf("\n--- Producer ---\n");
+    for (i = 0; i < n; i++)
+    {
+        printf("Enter item: ");
+        scanf("%d", &item);
+        producer(item);
+    }
+    printf("\n--- Consumer ---\n");
+    for (i = 0; i < n; i++)
+    {
+        consumer();
+    }
+    return 0;
+}
+
+Exp 5:
+Write a program to demonstrate the concept of deadlock
+
+#include <stdio.h>
+int main()
+{
+    int n, m, i, j, k;
+    int allocation[10][10], max[10][10], need[10][10];
+    int available[10], work[10], finish[10];
+    int safe = 1;
+    printf("Enter number of processes: ");
+    scanf("%d", &n);
+    printf("Enter number of resources: ");
+    scanf("%d", &m);
+    printf("\nEnter Allocation Matrix:\n");
+    for (i = 0; i < n; i++)
+    {
+        printf("P%d: ", i);
+        for (j = 0; j < m; j++)
+            scanf("%d", &allocation[i][j]);
+    }
+    printf("\nEnter Maximum Requirement Matrix:\n");
+    for (i = 0; i < n; i++)
+    {
+        printf("P%d: ", i);
+        for (j = 0; j < m; j++)
+            scanf("%d", &max[i][j]);
+    }
+    printf("\nEnter Available Resources:\n");
+    for (j = 0; j < m; j++)
+        scanf("%d", &available[j]);
+    for (i = 0; i < n; i++)
+    {
+        for (j = 0; j < m; j++)
+        {
+            need[i][j] = max[i][j] - allocation[i][j];
+        }
+    }
+    printf("\nNeed Matrix:\n");
+    for (i = 0; i < n; i++)
+    {
+        printf("P%d: ", i);
+        for (j = 0; j < m; j++)
+            printf("%d ", need[i][j]);
+        printf("\n");
+    }
+    for (j = 0; j < m; j++)
+        work[j] = available[j];
+    for (i = 0; i < n; i++)
+        finish[i] = 0;
+    printf("\nChecking System Safety...\n");
+    for (k = 0; k < n; k++)
+    {
+        for (i = 0; i < n; i++)
+        {
+            if (finish[i] == 0)
+            {
+                int possible = 1;
+                for (j = 0; j < m; j++)
+                {
+                    if (need[i][j] > work[j])
+                    {
+                        possible = 0;
+                        break;
+                    }
+                }
+                if (possible)
+                {
+                    printf("P%d can execute and release resources.\n", i);
+                    for (j = 0; j < m; j++)
+                        work[j] += allocation[i][j];
+                    finish[i] = 1;
+                }
+            }
+        }
+    }
+    for (i = 0; i < n; i++)
+    {
+        if (finish[i] == 0)
+        {
+            safe = 0;
+            break;
+        }
+    }
+    if (safe)
+    {
+        printf("\nSystem is in a SAFE STATE.\n");
+        printf("Deadlock will NOT occur.\n");
+    }
+    else
+    {
+        printf("\nSystem is in an UNSAFE STATE.\n");
+        printf("Deadlock MAY occur.\n");
+    }
+    return 0;
+}
+
+Exp 6:
+Write a program to implement partitioning placement algorithm
+
+#include <stdio.h>
+#define MAX 20
+void bestFit(int blockSize[], int blocks, int processSize[], int processes)
+{
+    int allocation[MAX];
+    int tempBlock[MAX];
+    for (int i = 0; i < processes; i++)
+    {
+        allocation[i] = -1;
+    }
+    for (int i = 0; i < blocks; i++)
+    {
+        tempBlock[i] = blockSize[i];
+    }
+    for (int i = 0; i < processes; i++)
+    {
+        int bestIdx = -1;
+        for (int j = 0; j < blocks; j++)
+        {
+            if (tempBlock[j] >= processSize[i])
+            {
+                if (bestIdx == -1 || tempBlock[j] < tempBlock[bestIdx])
+                {
+                    bestIdx = j;
+                }
+            }
+        }
+        if (bestIdx != -1)
+        {
+            allocation[i] = bestIdx;
+            tempBlock[bestIdx] -= processSize[i];
+        }
+    }
+    printf("\nBest-Fit Allocation\n");
+    printf("%-15s %-15s %-15s %-20s\n",
+           "Process No.", "Process Size", "Block No.",
+           "Remaining Block Size");
+    for (int i = 0; i < processes; i++)
+    {
+        char procSizeStr[20], remSizeStr[20], blockNoStr[20];
+        sprintf(procSizeStr, "%d KB", processSize[i]);
+        if (allocation[i] != -1)
+        {
+            sprintf(blockNoStr, "%d", allocation[i] + 1);
+            sprintf(remSizeStr, "%d KB", tempBlock[allocation[i]]);
+        }
+        else
+        {
+            sprintf(blockNoStr, "Not Allocated");
+            sprintf(remSizeStr, "-");
+        }
+        printf("%-15d %-15s %-15s %-20s\n",
+               i + 1, procSizeStr, blockNoStr, remSizeStr);
+    }
+}
+void worstFit(int blockSize[], int blocks, int processSize[], int processes)
+{
+    int allocation[MAX];
+    int tempBlock[MAX];
+    for (int i = 0; i < processes; i++)
+    {
+        allocation[i] = -1;
+    }
+    for (int i = 0; i < blocks; i++)
+    {
+        tempBlock[i] = blockSize[i];
+    }
+    for (int i = 0; i < processes; i++)
+    {
+        int wstIdx = -1;
+        for (int j = 0; j < blocks; j++)
+        {
+            if (tempBlock[j] >= processSize[i])
+            {
+                if (wstIdx == -1 || tempBlock[j] > tempBlock[wstIdx])
+                {
+                    wstIdx = j;
+                }
+            }
+        }
+        if (wstIdx != -1)
+        {
+            allocation[i] = wstIdx;
+            tempBlock[wstIdx] -= processSize[i];
+        }
+    }
+    printf("\nWorst-Fit Allocation\n");
+    printf("%-15s %-15s %-15s %-20s\n",
+           "Process No.", "Process Size", "Block No.",
+           "Remaining Block Size");
+    for (int i = 0; i < processes; i++)
+    {
+        char procSizeStr[20], remSizeStr[20], blockNoStr[20];
+        sprintf(procSizeStr, "%d KB", processSize[i]);
+        if (allocation[i] != -1)
+        {
+            sprintf(blockNoStr, "%d", allocation[i] + 1);
+            sprintf(remSizeStr, "%d KB", tempBlock[allocation[i]]);
+        }
+        else
+        {
+            sprintf(blockNoStr, "Not Allocated");
+            sprintf(remSizeStr, "-");
+        }
+        printf("%-15d %-15s %-15s %-20s\n",
+               i + 1, procSizeStr, blockNoStr, remSizeStr);
+    }
+}
+int main()
+{
+    int blocks, processes;
+    int blockSize[MAX], processSize[MAX];
+    printf("Enter number of memory blocks: ");
+    scanf("%d", &blocks);
+    printf("Enter sizes of memory blocks (in KB):\n");
+    for (int i = 0; i < blocks; i++)
+    {
+        printf("Block %d: ", i + 1);
+        scanf("%d", &blockSize[i]);
+    }
+    printf("\nEnter number of processes: ");
+    scanf("%d", &processes);
+    printf("Enter sizes of processes (in KB):\n");
+    for (int i = 0; i < processes; i++)
+    {
+        printf("Process %d: ", i + 1);
+        scanf("%d", &processSize[i]);
+    }
+    bestFit(blockSize, blocks, processSize, processes);
+    worstFit(blockSize, blocks, processSize, processes);
+    return 0;
+}
+
+Exp 7:
+Write a program to implement page replacement policies
+
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdbool.h>
+#define MAX_PAGES 100
+#define MAX_FRAMES 20
+void printFrames(int frames[], int numFrames)
+{
+    printf("[ ");
+    for (int i = 0; i < numFrames; i++)
+    {
+        if (frames[i] == -1)
+            printf("- ");
+        else
+            printf("%d ", frames[i]);
+    }
+    printf("]");
+}
+bool isHit(int frames[], int numFrames, int page)
+{
+    for (int i = 0; i < numFrames; i++)
+    {
+        if (frames[i] == page)
+            return true;
+    }
+    return false;
+}
+void fifo(int pages[], int numPages, int numFrames)
+{
+    int frames[MAX_FRAMES];
+    for (int i = 0; i < numFrames; i++)
+        frames[i] = -1;
+    int pageFaults = 0;
+    int pageHits = 0;
+    int fifoIndex = 0;
+    printf("\n--- FIFO Page Replacement ---\n");
+    printf("%-8s | %-15s | %-10s\n",
+           "Page", "Frame Contents", "Status");
+    for (int i = 0; i < numPages; i++)
+    {
+        int currentPage = pages[i];
+        bool hit = isHit(frames, numFrames, currentPage);
+        if (hit)
+        {
+            pageHits++;
+            printf("%-8d | ", currentPage);
+            printFrames(frames, numFrames);
+            printf(" | HIT\n");
+        }
+        else
+        {
+            pageFaults++;
+            frames[fifoIndex] = currentPage;
+            fifoIndex = (fifoIndex + 1) % numFrames;
+            printf("%-8d | ", currentPage);
+            printFrames(frames, numFrames);
+            printf(" | FAULT\n");
+        }
+    }
+    float faultRatio = (float)pageFaults / numPages;
+    printf("\nTotal Page References : %d\n", numPages);
+    printf("Total Page Hits       : %d\n", pageHits);
+    printf("Total Page Faults     : %d\n", pageFaults);
+    printf("Page Fault Ratio      : %.2f (%.2f%%)\n",
+           faultRatio, faultRatio * 100);
+}
+void lru(int pages[], int numPages, int numFrames)
+{
+    int frames[MAX_FRAMES];
+    int lastUsed[MAX_FRAMES];
+    for (int i = 0; i < numFrames; i++)
+    {
+        frames[i] = -1;
+        lastUsed[i] = -1;
+    }
+    int pageFaults = 0;
+    int pageHits = 0;
+    printf("\n--- LRU Page Replacement ---\n");
+    printf("%-8s | %-15s | %-10s\n",
+           "Page", "Frame Contents", "Status");
+    for (int i = 0; i < numPages; i++)
+    {
+        int currentPage = pages[i];
+        bool hit = false;
+        for (int j = 0; j < numFrames; j++)
+        {
+            if (frames[j] == currentPage)
+            {
+                hit = true;
+                pageHits++;
+                lastUsed[j] = i;
+                break;
+            }
+        }
+        if (!hit)
+        {
+            pageFaults++;
+            int replaceIndex = -1;
+            for (int j = 0; j < numFrames; j++)
+            {
+                if (frames[j] == -1)
+                {
+                    replaceIndex = j;
+                    break;
+                }
+            }
+            if (replaceIndex == -1)
+            {
+                int minTime = lastUsed[0];
+                replaceIndex = 0;
+                for (int j = 1; j < numFrames; j++)
+                {
+                    if (lastUsed[j] < minTime)
+                    {
+                        minTime = lastUsed[j];
+                        replaceIndex = j;
+                    }
+                }
+            }
+            frames[replaceIndex] = currentPage;
+            lastUsed[replaceIndex] = i;
+            printf("%-8d | ", currentPage);
+            printFrames(frames, numFrames);
+            printf(" | FAULT\n");
+        }
+        else
+        {
+            printf("%-8d | ", currentPage);
+            printFrames(frames, numFrames);
+            printf(" | HIT\n");
+        }
+    }
+    float faultRatio = (float)pageFaults / numPages;
+    printf("\nTotal Page References : %d\n", numPages);
+    printf("Total Page Hits       : %d\n", pageHits);
+    printf("Total Page Faults     : %d\n", pageFaults);
+    printf("Page Fault Ratio      : %.2f (%.2f%%)\n",
+           faultRatio, faultRatio * 100);
+}
+void optimal(int pages[], int numPages, int numFrames)
+{
+    int frames[MAX_FRAMES];
+    for (int i = 0; i < numFrames; i++)
+        frames[i] = -1;
+    int pageFaults = 0;
+    int pageHits = 0;
+    printf("\n--- Optimal Page Replacement ---\n");
+    printf("%-8s | %-15s | %-10s\n",
+           "Page", "Frame Contents", "Status");
+    for (int i = 0; i < numPages; i++)
+    {
+        int currentPage = pages[i];
+        if (isHit(frames, numFrames, currentPage))
+        {
+            pageHits++;
+            printf("%-8d | ", currentPage);
+            printFrames(frames, numFrames);
+            printf(" | HIT\n");
+        }
+        else
+        {
+            pageFaults++;
+            int replaceIndex = -1;
+            for (int j = 0; j < numFrames; j++)
+            {
+                if (frames[j] == -1)
+                {
+                    replaceIndex = j;
+                    break;
+                }
+            }
+            if (replaceIndex == -1)
+            {
+                int farthest = i;
+                replaceIndex = 0;
+                for (int j = 0; j < numFrames; j++)
+                {
+                    int nextUse = -1;
+                    for (int k = i + 1; k < numPages; k++)
+                    {
+                        if (frames[j] == pages[k])
+                        {
+                            nextUse = k;
+                            break;
+                        }
+                    }
+                    if (nextUse == -1)
+                    {
+                        replaceIndex = j;
+                        break;
+                    }
+                    if (nextUse > farthest)
+                    {
+                        farthest = nextUse;
+                        replaceIndex = j;
+                    }
+                }
+            }
+            frames[replaceIndex] = currentPage;
+            printf("%-8d | ", currentPage);
+            printFrames(frames, numFrames);
+            printf(" | FAULT\n");
+        }
+    }
+    float faultRatio = (float)pageFaults / numPages;
+    printf("\nTotal Page References : %d\n", numPages);
+    printf("Total Page Hits       : %d\n", pageHits);
+    printf("Total Page Faults     : %d\n", pageFaults);
+    printf("Page Fault Ratio      : %.2f (%.2f%%)\n",
+           faultRatio, faultRatio * 100);
+}
+int main()
+{
+    int pages[MAX_PAGES];
+    int numPages = 0, numFrames = 0;
+    int choice;
+    printf("==================================================\n");
+    printf("       PAGE REPLACEMENT POLICY SIMULATOR\n");
+    printf("==================================================\n");
+    printf("Enter the number of page references: ");
+    if (scanf("%d", &numPages) != 1 || numPages <= 0)
+    {
+        printf("Invalid input.\n");
+        return 1;
+    }
+    printf("Enter the page reference string (space-separated): ");
+    for (int i = 0; i < numPages; i++)
+    {
+        scanf("%d", &pages[i]);
+    }
+    printf("Enter the number of page frames: ");
+    if (scanf("%d", &numFrames) != 1 || numFrames <= 0)
+    {
+        printf("Invalid input.\n");
+        return 1;
+    }
+    do
+    {
+        printf("\n==================================================\n");
+        printf("MENU:\n");
+        printf("1. FIFO (First-In, First-Out)\n");
+        printf("2. LRU (Least Recently Used)\n");
+        printf("3. Optimal Page Replacement\n");
+        printf("4. Exit\n");
+        printf("Enter your choice (1-4): ");
+        scanf("%d", &choice);
+        switch (choice)
+        {
+            case 1:
+                fifo(pages, numPages, numFrames);
+                break;
+            case 2:
+                lru(pages, numPages, numFrames);
+                break;
+            case 3:
+                optimal(pages, numPages, numFrames);
+                break;
+            case 4:
+                printf("Exiting program.\n");
+                break;
+            default:
+                printf("Invalid choice! Please select 1-4.\n");
+        }
+    } while (choice != 4);
+    return 0;
+}
+
+Exp 8:
+Write a program in C to do disk scheduling – SCAN,CSCAN.
+SCAN and C-SCAN Disk Scheduling
+
+#include <stdio.h>
+#include <stdlib.h>
+
+void sort(int arr[], int n)
+{
+    int i, j, temp;
+
+    for(i = 0; i < n - 1; i++)
+    {
+        for(j = 0; j < n - i - 1; j++)
+        {
+            if(arr[j] > arr[j + 1])
+            {
+                temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+void SCAN(int req[], int n, int head, int size, int dir)
+{
+    int total = 0, curr = head;
+    int left[100], right[100];
+    int l_cnt = 0, r_cnt = 0, i;
+
+    if(dir == 1)
+        right[r_cnt++] = size - 1;
+    else
+        left[l_cnt++] = 0;
+
+    for(i = 0; i < n; i++)
+    {
+        if(req[i] < head)
+            left[l_cnt++] = req[i];
+
+        if(req[i] > head)
+            right[r_cnt++] = req[i];
+    }
+
+    sort(left, l_cnt);
+    sort(right, r_cnt);
+
+    printf("\n--- SCAN ---\nSequence: %d", head);
+
+    if(dir == 1)
+    {
+        for(i = 0; i < r_cnt; i++)
+        {
+            printf(" -> %d", right[i]);
+            total += abs(right[i] - curr);
+            curr = right[i];
+        }
+
+        for(i = l_cnt - 1; i >= 0; i--)
+        {
+            printf(" -> %d", left[i]);
+            total += abs(left[i] - curr);
+            curr = left[i];
+        }
+    }
+    else
+    {
+        for(i = l_cnt - 1; i >= 0; i--)
+        {
+            printf(" -> %d", left[i]);
+            total += abs(left[i] - curr);
+            curr = left[i];
+        }
+
+        for(i = 0; i < r_cnt; i++)
+        {
+            printf(" -> %d", right[i]);
+            total += abs(right[i] - curr);
+            curr = right[i];
+        }
+    }
+
+    printf("\nTotal Movement: %d\n", total);
+}
+
+void CSCAN(int req[], int n, int head, int size, int dir)
+{
+    int total = 0, curr = head;
+    int left[100], right[100];
+    int l_cnt = 0, r_cnt = 0, i;
+
+    left[l_cnt++] = 0;
+    right[r_cnt++] = size - 1;
+
+    for(i = 0; i < n; i++)
+    {
+        if(req[i] < head)
+            left[l_cnt++] = req[i];
+
+        if(req[i] > head)
+            right[r_cnt++] = req[i];
+    }
+
+    sort(left, l_cnt);
+    sort(right, r_cnt);
+
+    printf("\n--- C-SCAN ---\nSequence: %d", head);
+
+    if(dir == 1)
+    {
+        for(i = 0; i < r_cnt; i++)
+        {
+            printf(" -> %d", right[i]);
+            total += abs(right[i] - curr);
+            curr = right[i];
+        }
+
+        curr = 0;
+        total += (size - 1);
+        printf(" -> 0");
+
+        for(i = 1; i < l_cnt; i++)
+        {
+            printf(" -> %d", left[i]);
+            total += abs(left[i] - curr);
+            curr = left[i];
+        }
+    }
+    else
+    {
+        for(i = l_cnt - 1; i >= 0; i--)
+        {
+            printf(" -> %d", left[i]);
+            total += abs(left[i] - curr);
+            curr = left[i];
+        }
+
+        curr = size - 1;
+        total += (size - 1);
+        printf(" -> %d", size - 1);
+
+        for(i = r_cnt - 2; i >= 0; i--)
+        {
+            printf(" -> %d", right[i]);
+            total += abs(right[i] - curr);
+            curr = right[i];
+        }
+    }
+
+    printf("\nTotal Movement: %d\n", total);
+}
+
+int main()
+{
+    int n, head, size, dir, i, req[100];
+
+    printf("Total cylinders: ");
+    scanf("%d", &size);
+
+    printf("Number of requests: ");
+    scanf("%d", &n);
+
+    printf("Requests: ");
+
+    for(i = 0; i < n; i++)
+        scanf("%d", &req[i]);
+
+    printf("Initial head: ");
+    scanf("%d", &head);
+
+    printf("Direction (1 High, 0 Low): ");
+    scanf("%d", &dir);
+
+    SCAN(req, n, head, size, dir);
+    CSCAN(req, n, head, size, dir);
+
+    return 0;
+}
+
+LOOK and C-LOOK Disk Scheduling
+
+#include <stdio.h>
+#include <stdlib.h>
+
+void sort_queue(int arr[], int n)
+{
+    for(int i = 0; i < n - 1; i++)
+    {
+        for(int j = 0; j < n - i - 1; j++)
+        {
+            if(arr[j] > arr[j + 1])
+            {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+}
+
+int main()
+{
+    int n, head;
+
+    printf("Enter the number of requests: ");
+    scanf("%d", &n);
+
+    int queue[n];
+
+    printf("Enter the request queue:\n");
+
+    for(int i = 0; i < n; i++)
+    {
+        scanf("%d", &queue[i]);
+    }
+
+    printf("Enter the initial head position: ");
+    scanf("%d", &head);
+
+    int sorted_queue[n];
+
+    for(int i = 0; i < n; i++)
+        sorted_queue[i] = queue[i];
+
+    sort_queue(sorted_queue, n);
+
+    int left[n], right[n];
+    int left_count = 0, right_count = 0;
+
+    for(int i = 0; i < n; i++)
+    {
+        if(sorted_queue[i] < head)
+        {
+            left[left_count++] = sorted_queue[i];
+        }
+        else
+        {
+            right[right_count++] = sorted_queue[i];
+        }
+    }
+
+    int look_movement = 0;
+    int current_head = head;
+
+    printf("\nLOOK Sequence: %d", current_head);
+
+    for(int i = left_count - 1; i >= 0; i--)
+    {
+        look_movement += abs(current_head - left[i]);
+        current_head = left[i];
+
+        printf(" -> %d", current_head);
+    }
+
+    for(int i = 0; i < right_count; i++)
+    {
+        look_movement += abs(current_head - right[i]);
+        current_head = right[i];
+
+        printf(" -> %d", current_head);
+    }
+
+    printf("\nTotal Head Movement (LOOK): %d\n",
+           look_movement);
+
+    int clook_movement = 0;
+    current_head = head;
+
+    printf("\nC-LOOK Sequence: %d", current_head);
+
+    for(int i = left_count - 1; i >= 0; i--)
+    {
+        clook_movement += abs(current_head - left[i]);
+        current_head = left[i];
+
+        printf(" -> %d", current_head);
+    }
+
+    if(right_count > 0)
+    {
+        clook_movement += abs(
+            current_head - right[right_count - 1]);
+
+        current_head = right[right_count - 1];
+
+        printf(" -> %d", current_head);
+
+        for(int i = right_count - 2; i >= 0; i--)
+        {
+            clook_movement += abs(current_head - right[i]);
+            current_head = right[i];
+
+            printf(" -> %d", current_head);
+        }
+    }
+
+    printf("\nTotal Head Movement (C-LOOK): %d\n\n",
+           clook_movement);
+
+    int diff = abs(clook_movement - look_movement);
+
+    printf("Difference in total head movement: %d\n", diff);
+
+    return 0;
+}
